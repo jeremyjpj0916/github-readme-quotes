@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-    Dialog, DialogContent, IconButton, NativeSelect, Toolbar, Tooltip, useMediaQuery,
+    Button, Dialog, DialogContent, IconButton, NativeSelect, Toolbar, Tooltip, useMediaQuery,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import { FaBook, FaTimes } from 'react-icons/fa';
@@ -25,17 +25,27 @@ const useStyles = makeStyles(theme => ({
     },
 }));
 
-function DocImage({ src, alt = '', ...props }) {
-    const url = new URL(src, `https://raw.githubusercontent.com/${repository}/main/`);
-    return <img {...props} alt={alt} src={url.href} loading="lazy" />;
-}
-
 export default function Documentation() {
     const classes = useStyles();
     const fullScreen = useMediaQuery(theme => theme.breakpoints.down('xs'));
     const [open, setOpen] = useState(false);
     const [file, setFile] = useState(documents[0].file);
-    const close = () => setOpen(false);
+    const [loadExternal, setLoadExternal] = useState(false);
+    const close = () => {
+        setOpen(false);
+        setLoadExternal(false);
+    };
+
+    function DocImage({ src, alt = '', width, height, title }) {
+        const base = `https://raw.githubusercontent.com/${repository}/main/`;
+        const url = new URL(src, base);
+        if (url.protocol !== 'https:' || (!url.href.startsWith(base) && !loadExternal)) {
+            return <span>{alt || url.hostname}</span>;
+        }
+        // Set the policy before src, which can start a request immediately.
+        return <img alt={alt} width={width} height={height} title={title}
+            loading="lazy" referrerPolicy="no-referrer" src={url.href} />;
+    }
 
     function DocLink({ href, children, ...props }) {
         const url = new URL(href, `https://github.com/${repository}/blob/main/${file}`);
@@ -63,6 +73,11 @@ export default function Documentation() {
                     </IconButton>
                 </Toolbar>
                 <DialogContent key={file} dividers className={classes.content}>
+                    {file === 'README.md' && !loadExternal && (
+                        <Button variant="outlined" size="small" onClick={() => setLoadExternal(true)}>
+                            Load external images
+                        </Button>
+                    )}
                     <Markdown options={{ overrides: {
                         a: DocLink,
                         img: DocImage,

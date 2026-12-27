@@ -19,6 +19,24 @@ test('the compact Discord icon is a named link to the invitation', () => {
   );
 });
 
+test('external documentation images load only on request', async () => {
+  render(<App />);
+  const open = screen.getByRole('button', { name: 'Documentation' });
+  userEvent.click(open);
+  const dialog = screen.getByRole('dialog', { name: 'Documentation' });
+  const badge = 'img[src*="img.shields.io"]';
+  expect(dialog.querySelector(badge)).toBeNull();
+  expect(screen.getByAltText('banner')).toHaveAttribute('referrerpolicy', 'no-referrer');
+
+  userEvent.click(screen.getByRole('button', { name: 'Load external images' }));
+  expect(dialog.querySelector(badge)).toHaveAttribute('referrerpolicy', 'no-referrer');
+
+  userEvent.click(screen.getByRole('button', { name: 'Close documentation' }));
+  await waitForElementToBeRemoved(dialog);
+  userEvent.click(open);
+  expect(screen.getByRole('dialog').querySelector(badge)).toBeNull();
+});
+
 test('read project documentation without leaving the dashboard', async () => {
   render(<App />);
   userEvent.click(screen.getByRole('button', { name: 'Documentation' }));
