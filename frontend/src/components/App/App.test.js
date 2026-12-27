@@ -12,6 +12,13 @@ test('the Product Hunt link has a name even when the badge is hidden', () => {
   );
 });
 
+test('the compact Discord icon is a named link to the invitation', () => {
+  render(<App />);
+  expect(screen.getByRole('link', { name: /Discord/ })).toHaveAttribute(
+    'href', 'https://discord.gg/2nN2VqwNaK'
+  );
+});
+
 test('read project documentation without leaving the dashboard', async () => {
   render(<App />);
   userEvent.click(screen.getByRole('button', { name: 'Documentation' }));

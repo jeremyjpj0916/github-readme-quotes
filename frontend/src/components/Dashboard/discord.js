@@ -34,10 +34,9 @@ const DiscordButton = () => {
             </button>
 
             {/* mobile */}
-            <FaDiscord
-                onClick={handleDiscordButtonClick}
-                className='discord-sm'
-            />
+            <a className="discord-sm" href={discordUrl} aria-label="Join us on Discord">
+                <FaDiscord aria-hidden="true" />
+            </a>
         </>
     );
 };

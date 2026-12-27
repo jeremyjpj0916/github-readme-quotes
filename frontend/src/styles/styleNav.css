@@ -9,6 +9,8 @@
     padding-top: 6px;
 }
 .discord-sm{
+    color: inherit;
+    line-height: 0;
     font-size: 30px;
 }
 .product-sm{
